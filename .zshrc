@@ -151,6 +151,7 @@ user_paths=(
   "$HOME/.atuin/bin"
   "$HOME/.cargo/bin"
   "$HOME/.bun/bin"
+  "$HOME/.maestro/bin"
   "$HOME/.pyenv/bin"
   "$GOPATH/bin"
   "$HOME/.antigravity/antigravity/bin"
@@ -210,7 +211,8 @@ zstyle ':completion:*' completer _complete
 zstyle ':completion:*' use-cache true
 zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR/completion-cache"
 zstyle ':completion:*' group-name ''
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+# Case-insensitive, then partial words (doc-com → docker-compose), then a substring anywhere.
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
 zstyle ':completion:*:descriptions' format '- %d -'
 zstyle ':completion:*' list-colors ''
 zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
@@ -223,6 +225,8 @@ ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 zstyle ':omz:update' mode disabled
 zstyle ':omz:plugins:iterm2' shell-integration yes
 antigen use oh-my-zsh
+# fzf-tab must load before zsh-autosuggestions and fast-syntax-highlighting wrap widgets.
+(( ${+commands[fzf]} )) && antigen bundle Aloxaf/fzf-tab
 antigen bundles <<EOBUNDLES
 colored-man-pages
 common-aliases
@@ -275,6 +279,16 @@ if [[ -n "$gcloud_completion_file" ]]; then
 fi
 unset gcloud_completion_file
 
+# fzf-tab replaces the selection menu: Tab opens a fuzzy list, with a preview
+# for directories. Oh My Zsh sets its menu style during antigen apply, so turn
+# that off here; Enter accepts a match without running the command.
+if (( ${+functions[enable-fzf-tab]} )); then
+  zstyle ':completion:*:*:*:*:*' menu no
+  zstyle ':completion:*:git-checkout:*' sort false
+  zstyle ':fzf-tab:*' switch-group '<' '>'
+  zstyle ':fzf-tab:complete:(cd|pushd|z):*' fzf-preview 'ls -1 --color=always -- $realpath'
+fi
+
 # Antigen loads bundles before compinit. Load plugins that generate completion
 # files afterwards so compinit never scans their temporary files.
 omz_late_plugins=()
@@ -288,6 +302,19 @@ for omz_plugin in "${omz_late_plugins[@]}"; do
   [[ -r "$omz_plugin_file" ]] && source "$omz_plugin_file"
 done
 unset omz_late_plugins omz_plugin omz_plugin_file
+
+# Carapace completes about a thousand CLIs. It only takes commands that have no
+# completion yet, so git, docker, gh and the rest keep their own.
+if (( ${+commands[carapace]} )); then
+  carapace_init=("${(@f)$(carapace _carapace zsh)}")
+  eval "${(F)${(@)carapace_init:#compdef *}}"
+  carapace_commands=()
+  for carapace_command in ${=${(M)carapace_init:#compdef *}#compdef _carapace_completer }; do
+    (( ${+_comps[$carapace_command]} )) || carapace_commands+=("$carapace_command")
+  done
+  (( ${#carapace_commands} )) && compdef _carapace_completer "${carapace_commands[@]}"
+  unset carapace_init carapace_commands carapace_command
+fi
 
 # Native history remains a fallback; Atuin owns interactive search.
 HISTFILE="$HOME/.zsh_history"

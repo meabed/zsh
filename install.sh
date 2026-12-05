@@ -52,7 +52,7 @@ install_recommended_packages() {
 
       printf 'scope: install recommended Homebrew formulae\n'
       brew install \
-        antigen atuin btop curl fzf git htop jq ncdu pyenv ripgrep rsync \
+        antigen atuin btop carapace curl fzf git htop jq ncdu pyenv ripgrep rsync \
         tmux tree uv wget zoxide
       ;;
     Linux)

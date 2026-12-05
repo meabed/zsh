@@ -39,7 +39,7 @@ exec /bin/zsh -l
 Package mode installs these Homebrew formulae:
 
 ```text
-antigen atuin btop curl fzf git htop jq ncdu pyenv ripgrep rsync
+antigen atuin btop carapace curl fzf git htop jq ncdu pyenv ripgrep rsync
 tmux tree uv wget zoxide
 ```
 
@@ -100,9 +100,17 @@ shell automatically.
   history.
 - **Enter or Tab inside Atuin:** return the selected command to the prompt for
   editing. Press Enter at the prompt when you are ready to run it.
-- **Enter inside a Zsh completion menu:** accept the selected match and leave
-  the command editable. Press Enter at the prompt to run it. Tab keeps its
-  existing completion behavior.
+- **Tab:** complete. With several matches, [fzf-tab](https://github.com/Aloxaf/fzf-tab)
+  opens a fuzzy list: type to filter, arrows to move, `<` and `>` to switch
+  groups, Esc to leave. Completing a directory previews its contents. Enter
+  accepts the match and leaves the command editable. Without fzf, Zsh's own
+  selection menu is used.
+- **Matching:** case-insensitive, then partial words (`doc-com` finds
+  `docker-compose`), then text anywhere in the name. Paths complete from
+  abbreviations: `cd w/m/dev` becomes `cd workspace/meabed/devlab`.
+- **Completions for more CLIs:** with [carapace](https://carapace.sh) installed,
+  about a thousand commands that have no Zsh completion get one. Commands that
+  already have a completion (git, docker, gh, bun, ...) keep it.
 - **Ctrl-T:** choose a file with `fzf`.
 - **Alt-C:** choose a directory with `fzf`.
 - **z query:** jump to a frequently used directory with `zoxide`.
@@ -120,9 +128,6 @@ atuin config set enter_accept false
 
 This saves [`enter_accept = false`](https://docs.atuin.sh/latest/configuration/config/#enter_accept)
 in Atuin's local configuration.
-
-Zsh's [menu selection](https://zsh.sourceforge.io/Doc/Release/Zsh-Modules.html#The-zsh_002fcomplist-Module)
-accepts a match without submitting the command line.
 
 Import an existing Zsh history once:
 
@@ -223,5 +228,7 @@ once and keeps the terminal-provided `TERM` value.
 - [zoxide](https://github.com/ajeetdsouza/zoxide)
 - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions)
 - [zsh-completions](https://github.com/zsh-users/zsh-completions)
+- [fzf-tab](https://github.com/Aloxaf/fzf-tab)
+- [carapace](https://carapace.sh)
 - [fast-syntax-highlighting](https://github.com/zdharma-continuum/fast-syntax-highlighting)
 - [iTerm2 shell integration](https://iterm2.com/documentation-shell-integration.html)

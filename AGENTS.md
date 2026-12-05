@@ -78,7 +78,7 @@ With `--packages`, package installation happens first:
 Homebrew is required. The installer calls `brew install` for:
 
 ```text
-antigen atuin btop curl fzf git htop jq ncdu pyenv ripgrep rsync
+antigen atuin btop carapace curl fzf git htop jq ncdu pyenv ripgrep rsync
 tmux tree uv wget zoxide
 ```
 
@@ -128,6 +128,13 @@ Antigen uses the
 - Core Oh My Zsh: `colored-man-pages`, `common-aliases`, `copyfile`,
   `copypath`, `extract`, `history`, `git`, `iterm2`, and `sudo` are always
   declared. Individual plugins retain their upstream behavior.
+- Completion menu: `Aloxaf/fzf-tab` loads only when `fzf` exists, declared
+  right after `antigen use oh-my-zsh` so it binds Tab before
+  zsh-autosuggestions and fast-syntax-highlighting wrap widgets
+  ([load order](https://github.com/Aloxaf/fzf-tab#install)).
+- Carapace: when `carapace` exists, its completer is registered after the late
+  plugins, only for commands with no `_comps` entry yet; existing completions
+  are never replaced.
 - External core: `zsh-users/zsh-completions` provides extra completions;
   `zsh-users/zsh-autosuggestions` provides inline suggestions.
 - Homebrew: `brew` loads only when its command exists.
@@ -197,10 +204,11 @@ Ordering is part of the design. Preserve this sequence:
    Debian/Ubuntu fzf releases lack that flag. The current fzf integration and
    default `Ctrl-R`, `Ctrl-T`, and `Alt-C` widgets are documented
    [upstream](https://github.com/junegunn/fzf#setting-up-shell-integration).
-   Preserve `auto_menu` and the existing `menu select` style; do not enable
-   `menu_complete` or change when Tab starts selecting matches. Keep native
-   `menuselect` arrow keys, Shift-Tab reverse cycling, and Enter behavior:
-   accept the match without submitting the command line. See the Zsh
+   With fzf-tab loaded, its styles are set after `antigen apply`: Oh My Zsh
+   sets `':completion:*:*:*:*:*' menu select` during apply, and that more
+   specific context must be turned to `menu no` for fzf-tab. Without fzf, keep
+   `auto_menu` and `menu select`; do not enable `menu_complete`. In both,
+   Enter accepts a match without submitting the command line. See the Zsh
    [completion options](https://zsh.sourceforge.io/Doc/Release/Options.html#Completion-4)
    and [menu selection reference](https://zsh.sourceforge.io/Doc/Release/Zsh-Modules.html#The-zsh_002fcomplist-Module).
 9. Rebind Atuin last. fzf also owns `Ctrl-R`, so the final block restores
@@ -343,9 +351,9 @@ do not use it during a read-only review. Acceptance requires:
   and directory widgets;
 - with isolated synthetic history, Enter and Tab inside Atuin return the
   selection for editing, and only Enter at the prompt executes it;
-- Tab keeps its existing completion behavior; inside a selection menu,
-  Tab/Shift-Tab and both common arrow escape sequences navigate matches,
-  and Enter accepts without executing;
+- `bindkey '^I'` is `fzf-tab-complete` when fzf exists; Enter in its list
+  accepts without executing; `$_comps[git]` is `_git` (carapace did not
+  replace an existing completion);
 - Atuin diagnostics pass, and any history migration has a backup, valid store,
   zero malformed date tails, and zero `_style=''` command records; and
 - warm startup shows no material regression against a before-change baseline.
