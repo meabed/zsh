@@ -173,6 +173,11 @@ The core plugin set works on macOS and Linux:
 The configuration does not load history, directory-jump, or fuzzy-search
 plugins that duplicate Atuin, zoxide, or fzf.
 
+## Claude Code accounts
+
+When `claude` is installed, `c1` runs it with the default account
+(`~/.claude`) and `c2` with the second one (`CLAUDE_CONFIG_DIR=$HOME/.claude_2`).
+
 ## Local values
 
 Put tokens and machine-specific environment variables in

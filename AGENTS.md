@@ -147,6 +147,8 @@ Antigen uses the
   sourced after completion initialization and only when their commands exist.
 - Runtime tools: pyenv, fzf, and zoxide initialize only when installed; fzf
   also requires a TTY.
+- Claude Code: the `c1` and `c2` account aliases are defined only when
+  `claude` exists.
 - File/tool adapters: Docker, Bun, Google Cloud SDK, Android SDK, and iTerm2
   paths are guarded by platform and readable/executable checks.
 

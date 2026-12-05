@@ -185,6 +185,13 @@ if [[ -n "$android_home" && -d "$android_home" ]]; then
 fi
 unset android_home
 
+# Claude Code accounts: c1 is ~/.claude, c2 is ~/.claude_2 (devlab's dev-env.sh
+# sets up the accounts and links what they share).
+if (( ${+commands[claude]} )); then
+  alias c1='claude'
+  alias c2='CLAUDE_CONFIG_DIR=$HOME/.claude_2 claude'
+fi
+
 # Locate Google Cloud SDK now; load its completion adapter after compinit.
 gcloud_completion_file=''
 for gcloud_root in \
